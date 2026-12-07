@@ -1,0 +1,49 @@
+# Tiny SwitchAudioTok (~6M params) — Fast local / single-GPU prototyping & CI
+model:
+  sample_rate: 24000
+  n_fft: 1024
+  hop_length: 480
+  n_mels: 64
+  backbone_dim: 192
+  backbone_layers: 3
+  backbone_heads: 4
+  backbone_conv_kernel: 7
+  token_dim: 96
+  dropout: 0.05
+  use_fsq: true
+  use_grl: true
+  use_recon_decoder: true
+  num_speech_classes: 64
+  num_prosody_dims: 4
+  num_harmony_classes: 25
+  num_timbre_classes: 32
+  num_scene_classes: 16
+
+training:
+  seed: 42
+  batch_size_per_gpu: 4
+  grad_accum_steps: 1
+  learning_rate: 1.0e-3
+  min_lr: 1.0e-4
+  weight_decay: 0.01
+  warmup_steps: 5
+  max_steps: 30
+  clip_grad_norm: 1.0
+  bf16: false
+  switch_dropout_prob: 0.25
+  clip_seconds: 4.0
+  log_every: 5
+  save_every: 30
+  output_dir: "checkpoints/tokenizer_tiny"
+
+loss_weights:
+  speech: 1.0
+  prosody: 0.5
+  rhythm_beat: 1.0
+  rhythm_bpm: 0.5
+  harmony: 1.0
+  timbre: 0.8
+  scene: 0.8
+  orthogonality: 0.15
+  grl_leakage: 0.1
+  reconstruction: 0.5

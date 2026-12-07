@@ -1,0 +1,26 @@
+# Stage 2: Universal Top-Layer Projector attaching Frozen SwitchAudioTok -> Frozen LLM
+# Works with Qwen/Qwen2.5-7B-Instruct, meta-llama/Llama-3.1-8B-Instruct, etc.
+llm:
+  model_name_or_path: "Qwen/Qwen2.5-7B-Instruct"
+  llm_hidden_size: 3584     # 3584 for Qwen2.5-7B; 4096 for Llama-3.1-8B
+  freeze_llm: true
+  freeze_tokenizer: true
+  use_lora: false           # Optional: enable lightweight LoRA (r=16) on attention projections
+  lora_r: 16
+  lora_alpha: 32
+
+adapter:
+  token_dim: 256
+  projector_hidden_dim: 2048
+  use_switch_film: true     # Condition projector lightly on active switch mask
+  dropout: 0.05
+
+training:
+  batch_size_per_gpu: 4
+  grad_accum_steps: 8
+  learning_rate: 2.0e-4
+  warmup_steps: 500
+  max_steps: 20000
+  bf16: true
+  random_switch_dropout: true  # Randomly drop non-required switches so LLM handles any preset
+  output_dir: "checkpoints/adapter_qwen7b"

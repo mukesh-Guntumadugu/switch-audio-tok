@@ -1,0 +1,49 @@
+# Full SwitchAudioTok Base (~120M params) — Tuned for 2x8 RTX A6000 (BF16)
+model:
+  sample_rate: 24000
+  n_fft: 1024
+  hop_length: 480          # 50 Hz base frame rate
+  n_mels: 128
+  backbone_dim: 768
+  backbone_layers: 8
+  backbone_heads: 12
+  backbone_conv_kernel: 15
+  token_dim: 256
+  dropout: 0.1
+  use_fsq: true
+  use_grl: true
+  use_recon_decoder: true
+  num_speech_classes: 1024
+  num_prosody_dims: 4       # F0, energy, speaking_rate, emotion_valence
+  num_harmony_classes: 25   # 24 major/minor chords + N
+  num_timbre_classes: 512   # speaker/instrument IDs
+  num_scene_classes: 527    # AudioSet ontology
+
+training:
+  seed: 42
+  batch_size_per_gpu: 16
+  grad_accum_steps: 4       # Effective global batch = 16 * 16 * 4 = 1024 clips
+  learning_rate: 3.0e-4
+  min_lr: 1.0e-5
+  weight_decay: 0.01
+  warmup_steps: 2000
+  max_steps: 100000
+  clip_grad_norm: 1.0
+  bf16: true
+  switch_dropout_prob: 0.25 # Randomly turn off subsets during Stage 1 for robustness
+  clip_seconds: 10.0
+  log_every: 50
+  save_every: 5000
+  output_dir: "checkpoints/tokenizer_base"
+
+loss_weights:
+  speech: 1.0
+  prosody: 0.5
+  rhythm_beat: 1.0
+  rhythm_bpm: 0.5
+  harmony: 1.0
+  timbre: 0.8
+  scene: 0.8
+  orthogonality: 0.15
+  grl_leakage: 0.1
+  reconstruction: 0.5
